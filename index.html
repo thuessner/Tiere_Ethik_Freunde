@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Orakel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#3b2a1a;--gold:#b8862f;--gold-light:#e2bd6b;--terracotta:#a4472b;--parch:#f3e3bf}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:'EB Garamond',Georgia,serif;color:var(--ink);
+    background:radial-gradient(ellipse at 50% 0%, rgba(255,230,170,.35), transparent 60%),
+      linear-gradient(180deg,#2c3b4a 0%, #1f2a36 55%, #17202a 100%);
+    -webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  }
+  button{font-family:inherit;-webkit-appearance:none;appearance:none}
+  #app{transform-origin:0 0;width:1280px}
+
+  .meander{height:26px;background-color:var(--terracotta);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='26' viewBox='0 0 40 26'%3E%3Cpath d='M0 22 H30 V4 H8 V16 H22 V10 H14' fill='none' stroke='%23f3e3bf' stroke-width='3'/%3E%3C/svg%3E");
+    background-repeat:repeat-x;background-size:40px 26px;border-top:3px solid #6e2c18;border-bottom:3px solid #6e2c18}
+
+  header{text-align:center;padding:18px 16px 4px;color:var(--parch);position:relative}
+  header h1{font-family:'Cinzel',serif;font-weight:900;letter-spacing:.08em;font-size:46px;color:var(--gold-light);
+    text-shadow:0 2px 0 #6b4a17,0 0 24px rgba(226,189,107,.35)}
+  header p{font-family:'Cinzel',serif;letter-spacing:.35em;font-size:15px;opacity:.75;margin-top:4px}
+  .fs{position:absolute;right:20px;top:20px;font-family:'Cinzel',serif;font-weight:700;font-size:14px;letter-spacing:.1em;
+    color:var(--gold-light);background:rgba(0,0,0,.25);border:2px solid #6b4a17;border-radius:20px;padding:8px 14px;cursor:pointer}
+
+  main{display:grid;grid-template-columns:90px 1fr 280px 90px;gap:20px;align-items:end;padding:8px 24px 16px}
+
+  .column{align-self:stretch;display:flex;flex-direction:column;align-items:center;min-height:560px}
+  .column .capital{width:90px;height:26px;background:linear-gradient(#f4efe4,#cfc6b4);border-radius:4px;box-shadow:0 3px 0 #a99f8b}
+  .column .capital::before{content:"";display:block;width:110px;height:14px;margin-left:-10px;background:radial-gradient(circle at 12px 7px,#d8cfbd 6px,transparent 7px),radial-gradient(circle at 98px 7px,#d8cfbd 6px,transparent 7px),linear-gradient(#efe9dd,#d9d0bf);border-radius:7px}
+  .column .shaft{flex:1;width:66px;margin-top:2px;background:repeating-linear-gradient(90deg,#e9e2d4 0 8px,#cfc5b2 8px 11px,#f2ece2 11px 14px);box-shadow:inset 6px 0 10px rgba(0,0,0,.12),inset -10px 0 14px rgba(0,0,0,.18)}
+  .column .base{width:96px;height:22px;background:linear-gradient(#efe9dd,#bdb39f);border-radius:3px}
+
+  .stage{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+
+  /* Schriftrolle */
+  .holder{height:456px;display:flex;align-items:flex-start;justify-content:center}
+  .scroll-wrap{width:620px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+  .scroll-wrap.wiggle{animation:wiggle .5s ease}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-2deg) translateY(-3px)}45%{transform:rotate(2deg)}70%{transform:rotate(-1deg) translateY(-2px)}}
+  .rod{position:relative;height:24px;margin:0 -18px;border-radius:12px;background:linear-gradient(180deg,#8a5a2b,#5c3818 60%,#3e2510);box-shadow:0 3px 6px rgba(0,0,0,.4)}
+  .rod::before,.rod::after{content:"";position:absolute;top:-5px;width:22px;height:34px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--gold-light),var(--gold) 55%,#6b4a17)}
+  .rod::before{left:-9px}.rod::after{right:-9px}
+  .paper-outer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .8s ease}
+  .scroll-wrap.open .paper-outer{grid-template-rows:1fr}
+  .paper-inner{overflow:hidden}
+  .paper{
+    background:radial-gradient(ellipse at 20% 30%, rgba(160,110,50,.12), transparent 50%),
+      radial-gradient(ellipse at 80% 70%, rgba(160,110,50,.15), transparent 55%),
+      linear-gradient(90deg,#e6cf9c 0%,var(--parch) 8%,#f8ecd0 50%,var(--parch) 92%,#e6cf9c 100%);
+    padding:14px 34px 18px;text-align:center;height:408px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+  .paper .num{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.25em;color:var(--terracotta);font-size:15px}
+  .animal{font-size:190px;line-height:1.1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+    opacity:0;transform:scale(.6) rotate(-8deg);transition:opacity .4s ease .3s,transform .6s cubic-bezier(.2,1.5,.4,1) .3s}
+  .scroll-wrap.open .animal{opacity:1;transform:none}
+  .aname{font-family:'Cinzel',serif;font-weight:900;font-size:64px;letter-spacing:.06em;color:#4a2f14;
+    opacity:0;transform:translateY(8px);transition:opacity .5s ease .5s,transform .5s ease .5s}
+  .klasse{font-family:'Cinzel',serif;font-weight:700;font-size:20px;letter-spacing:.18em;color:var(--parch);
+    background:var(--terracotta);border:2px solid #6e2c18;border-radius:30px;padding:5px 20px;
+    opacity:0;transform:translateY(8px);transition:opacity .5s ease .6s,transform .5s ease .6s}
+  .fact{font-style:italic;font-size:24px;line-height:1.3;max-width:520px;
+    opacity:0;transform:translateY(8px);transition:opacity .5s ease .7s,transform .5s ease .7s}
+  .scroll-wrap.open .aname,.scroll-wrap.open .klasse,.scroll-wrap.open .fact{opacity:1;transform:none}
+  .ornament{color:var(--gold);font-size:18px;letter-spacing:.5em}
+  .klasse[hidden],.fact[hidden]{display:none}
+
+  .controls{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+  button.draw{font-family:'Cinzel',serif;font-weight:700;letter-spacing:.12em;font-size:24px;color:#2a1a08;padding:16px 44px;
+    border:3px solid #6b4a17;border-radius:40px;background:linear-gradient(180deg,#f2d488,var(--gold) 60%,#8f6522);
+    box-shadow:0 5px 0 #5a3d12,0 10px 20px rgba(0,0,0,.4);cursor:pointer;transition:transform .1s ease,box-shadow .1s ease}
+  button.draw:active{transform:translateY(4px);box-shadow:0 1px 0 #5a3d12,0 4px 10px rgba(0,0,0,.4)}
+  button.draw:disabled{filter:grayscale(.4) brightness(.85)}
+  .counter{color:var(--parch);opacity:.85;font-size:19px;font-style:italic}
+  .toggles{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .tog{font-family:'Cinzel',serif;font-weight:700;font-size:13px;letter-spacing:.1em;color:var(--parch);background:rgba(0,0,0,.25);
+    border:2px solid #6b4a17;border-radius:20px;padding:7px 14px;cursor:pointer;opacity:.6}
+  .tog.on{opacity:1;background:rgba(184,134,47,.35);border-color:var(--gold-light)}
+
+  /* Aristoteles */
+  .aristotle{display:flex;flex-direction:column;align-items:center;padding-bottom:4px}
+  .bubble{position:relative;background:var(--parch);border:2px solid #6b4a17;border-radius:18px;padding:12px 16px;
+    font-style:italic;font-size:20px;line-height:1.3;text-align:center;margin-bottom:16px;min-height:90px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:opacity .35s ease,transform .35s ease}
+  .bubble::after{content:"";position:absolute;bottom:-12px;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:var(--parch);border-bottom:0;filter:drop-shadow(0 2px 0 #6b4a17)}
+  .bubble.fade{opacity:0;transform:translateY(6px)}
+  .aristotle svg{width:100%;max-width:230px;height:auto;filter:drop-shadow(0 12px 14px rgba(0,0,0,.45))}
+  .aristotle .bust{animation:breathe 5s ease-in-out infinite}
+  .aristotle.nod .head{animation:nod .8s ease}
+  .aristotle .head{transform-origin:100px 160px}
+  @keyframes breathe{50%{transform:translateY(-2px)}}
+  @keyframes nod{30%{transform:rotate(-5deg)}65%{transform:rotate(3deg)}}
+
+  footer{text-align:center;color:var(--parch);opacity:.6;padding:10px 16px 14px;font-size:18px}
+
+  /* Hochformat (iPad hochkant) */
+  #app.portrait{width:820px}
+  #app.portrait main{grid-template-columns:1fr;gap:10px}
+  #app.portrait .column{display:none}
+  #app.portrait .aristotle{order:-1;flex-direction:row;gap:14px;justify-content:center;align-items:flex-end}
+  #app.portrait .aristotle svg{max-width:130px}
+  #app.portrait .bubble{order:-1;max-width:440px;margin-bottom:30px}
+  #app.portrait .bubble::after{left:auto;right:-12px;bottom:22px;margin:0;border:10px solid transparent;border-left-color:var(--parch);border-right:0}
+  #app.portrait header h1{font-size:40px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="meander"></div>
+  <header>
+    <h1>Das Orakel</h1>
+    <p>ΜΑΝΤΕΙΟΝ · WAS WIRD ES WOHL SEIN?</p>
+    <button class="fs" id="fs">⛶ Vollbild</button>
+  </header>
+
+  <main>
+    <div class="column" aria-hidden="true"><div class="capital"></div><div class="shaft"></div><div class="base"></div></div>
+
+    <section class="stage">
+      <div class="holder"><div class="scroll-wrap" id="scroll" aria-live="polite">
+        <div class="rod"></div>
+        <div class="paper-outer"><div class="paper-inner">
+          <div class="paper">
+            <div class="num" id="num"></div>
+            <div class="animal" id="animal"></div>
+            <div class="aname" id="aname"></div>
+            <div class="ornament">❦</div>
+          </div>
+        </div></div>
+        <div class="rod"></div>
+      </div></div>
+
+      <div class="controls">
+        <button class="draw" id="drawBtn">Ziehen</button>
+        <div class="counter" id="counter"></div>
+      </div>
+    </section>
+
+    <aside class="aristotle" id="aristotle">
+      <svg viewBox="0 0 200 300" role="img" aria-label="Büste des Aristoteles">
+        <defs>
+          <linearGradient id="marble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f3ea"/><stop offset=".6" stop-color="#e3dccd"/><stop offset="1" stop-color="#c7bda8"/></linearGradient>
+          <linearGradient id="ped" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe9dd"/><stop offset="1" stop-color="#b9ae98"/></linearGradient>
+        </defs>
+        <g class="bust">
+          <rect x="45" y="246" width="110" height="12" rx="2" fill="url(#ped)" stroke="#9e9480"/>
+          <rect x="55" y="256" width="90" height="30" fill="url(#ped)" stroke="#9e9480"/>
+          <rect x="40" y="284" width="120" height="14" rx="2" fill="url(#ped)" stroke="#9e9480"/>
+          <text x="100" y="275" text-anchor="middle" font-family="Cinzel, serif" font-size="9.5" font-weight="700" fill="#6b5d45" letter-spacing="1">ΑΡΙΣΤΟΤΕΛΗΣ</text>
+          <path d="M28 248 Q32 196 72 184 L100 192 L128 184 Q168 196 172 248 Z" fill="url(#marble)" stroke="#a89d86" stroke-width="1.5"/>
+          <path d="M60 192 Q80 220 78 248 M140 192 Q125 215 132 248 M92 200 Q100 225 96 248" fill="none" stroke="#b8ad97" stroke-width="2"/>
+          <path d="M128 184 Q150 200 160 236" fill="none" stroke="#b8ad97" stroke-width="2"/>
+          <path d="M84 160 L84 190 Q100 198 116 190 L116 160 Z" fill="url(#marble)" stroke="#a89d86" stroke-width="1.2"/>
+          <g class="head">
+            <ellipse cx="100" cy="104" rx="37" ry="46" fill="url(#marble)" stroke="#a89d86" stroke-width="1.5"/>
+            <ellipse cx="63" cy="108" rx="6" ry="11" fill="#e6dfd0" stroke="#a89d86"/>
+            <ellipse cx="137" cy="108" rx="6" ry="11" fill="#e6dfd0" stroke="#a89d86"/>
+            <g fill="#e9e2d4" stroke="#a89d86" stroke-width="1.2">
+              <circle cx="72" cy="78" r="9"/><circle cx="84" cy="68" r="9"/><circle cx="98" cy="63" r="9"/>
+              <circle cx="112" cy="66" r="9"/><circle cx="125" cy="74" r="9"/><circle cx="132" cy="87" r="7"/><circle cx="67" cy="90" r="7"/>
+            </g>
+            <path d="M84 86 Q100 82 116 86 M86 92 Q100 89 114 92" fill="none" stroke="#bdb29c" stroke-width="1.2"/>
+            <path d="M78 101 Q87 96 95 100 M105 100 Q113 96 122 101" fill="none" stroke="#9e9480" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M80 108 Q87 104 94 108 Q87 111 80 108 Z M106 108 Q113 104 120 108 Q113 111 106 108 Z" fill="#d9d1c0" stroke="#9e9480" stroke-width="1.2"/>
+            <path d="M100 104 L97 126 Q100 130 104 127" fill="none" stroke="#9e9480" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M66 116 Q68 150 84 166 Q100 178 116 166 Q132 150 134 116 Q126 132 116 134 Q100 128 84 134 Q74 132 66 116 Z" fill="#e4dccc" stroke="#a89d86" stroke-width="1.4"/>
+            <g fill="none" stroke="#b8ad97" stroke-width="1.4" stroke-linecap="round">
+              <path d="M76 142 q4 6 0 12"/><path d="M86 146 q4 6 0 12"/><path d="M96 148 q4 7 0 14"/>
+              <path d="M106 148 q4 7 0 14"/><path d="M116 146 q4 6 0 12"/><path d="M125 142 q3 6 -1 11"/>
+            </g>
+            <path d="M84 134 Q92 128 100 132 Q108 128 116 134" fill="none" stroke="#9e9480" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M93 139 Q100 142 107 139" fill="none" stroke="#9e9480" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </aside>
+
+    <div class="column" aria-hidden="true"><div class="capital"></div><div class="shaft"></div><div class="base"></div></div>
+  </main>
+
+  <div class="meander"></div>
+  <footer>„In allen Dingen der Natur steckt etwas Wunderbares.“ – nach Aristoteles</footer>
+</div>
+
+<script>
+  const TIERE=[
+    {e:'🐕',n:'Hund'},
+    {e:'🐘',n:'Elefant'},
+    {e:'🦥',n:'Faultier'},
+    {e:'🐬',n:'Delfin'},
+    {e:'🦇',n:'Fledermaus'},
+    {e:'🦉',n:'Eule'},
+    {e:'🐧',n:'Pinguin'},
+    {e:'🦜',n:'Papagei'},
+    {e:'🦈',n:'Hai'},
+    {e:'🐠',n:'Clownfisch'},
+    {e:'🐢',n:'Schildkröte'},
+    {e:'🐊',n:'Krokodil'},
+    {e:'🐸',n:'Frosch'},
+    {e:'🐝',n:'Biene'},
+    {e:'🦋',n:'Schmetterling'}
+  ];
+  const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
+
+  const $=id=>document.getElementById(id);
+  const scroll=$('scroll'),btn=$('drawBtn');
+  let bag=[],last=-1,shown=false,busy=false,count=0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+  function refill(){
+    bag=TIERE.map((_,i)=>i);
+    for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}
+    if(bag.length>1&&bag[bag.length-1]===last)[bag[0],bag[bag.length-1]]=[bag[bag.length-1],bag[0]];
+    count=0;
+  }
+  function updateCounter(){
+    const n=bag.length;
+    $('counter').textContent=!shown?'Klicke auf den Knopf!'
+      :n===0?'Alles gezogen – beim nächsten Mal wird neu gemischt.':`Noch ${n} übrig.`;
+  }
+  async function draw(){
+    if(busy)return;busy=true;btn.disabled=true;
+    if(shown){scroll.classList.remove('open');await wait(650);}
+    if(bag.length===0)refill();
+    const idx=bag.pop();last=idx;shown=true;count++;
+    const t=TIERE[idx];
+    $('num').textContent=ROMAN[count-1];
+    $('animal').textContent=t.e;$('aname').textContent=t.n;
+    scroll.classList.remove('wiggle');void scroll.offsetWidth;scroll.classList.add('wiggle');
+    await wait(500);
+    scroll.classList.add('open');
+    updateCounter();
+    
+    await wait(900);busy=false;btn.disabled=false;
+  }
+
+  btn.addEventListener('click',draw);
+  document.addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='Enter')&&document.activeElement!==btn){e.preventDefault();draw();}});
+  $('fs').onclick=()=>{try{const d=document,el=d.documentElement;
+    if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);
+    else{const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r){const p=r.call(el);if(p&&p.catch)p.catch(()=>{});}}}catch(e){}};
+
+  /* Immer ohne Scrollen: an den Bildschirm anpassen (Tafel & iPad) */
+  const app=$('app');
+  function fit(){
+    const vv=window.visualViewport,W=Math.round(vv?vv.width:innerWidth),H=Math.round(vv?vv.height:innerHeight);
+    const portrait=H>W*1.05;app.classList.toggle('portrait',portrait);
+    app.style.transform='';
+    const s=Math.min(W/app.offsetWidth,H/app.offsetHeight);
+    const x=Math.max(0,(W-app.offsetWidth*s)/2),y=Math.max(0,(H-app.offsetHeight*s)/2);
+    app.style.transform=`translate(${x}px,${y}px) scale(${s})`;
+  }
+  let ft;const refit=()=>{clearTimeout(ft);ft=setTimeout(fit,60);};
+  addEventListener('resize',refit);addEventListener('orientationchange',refit);
+  if(window.visualViewport)visualViewport.addEventListener('resize',refit);
+  $('scroll').addEventListener('transitionend',refit);
+
+  refill();updateCounter();fit();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+</script>
+</body>
+</html>
